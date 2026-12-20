@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -22,6 +22,4 @@ public enum GitObjectT
     GIT_OBJECT_TREE = 2,
     GIT_OBJECT_BLOB = 3,
     GIT_OBJECT_TAG = 4,
-    GIT_OBJECT_OFS_DELTA = 6,
-    GIT_OBJECT_REF_DELTA = 7,
 }

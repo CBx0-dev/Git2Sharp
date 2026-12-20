@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -27,6 +27,9 @@ public unsafe partial struct GitTransport
 
     [NativeTypeName("int (*)(unsigned int *, git_transport *)")]
     public delegate* unmanaged[Cdecl]<uint*, GitTransport*, int> Capabilities;
+
+    [NativeTypeName("int (*)(git_oid_t *, git_transport *)")]
+    public delegate* unmanaged[Cdecl]<GitOidT*, GitTransport*, int> OidType;
 
     [NativeTypeName("int (*)(const git_remote_head ***, size_t *, git_transport *)")]
     public delegate* unmanaged[Cdecl]<GitRemoteHead***, nuint*, GitTransport*, int> Ls;

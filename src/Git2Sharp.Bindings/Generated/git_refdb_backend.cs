@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -18,6 +18,9 @@ public unsafe partial struct GitRefdbBackend
 {
     [NativeTypeName("unsigned int")]
     public uint Version;
+
+    [NativeTypeName("int (*)(git_refdb_backend *, const char *, mode_t, uint32_t)")]
+    public delegate* unmanaged[Cdecl]<GitRefdbBackend*, sbyte*, uint, uint, int> Init;
 
     [NativeTypeName("int (*)(int *, git_refdb_backend *, const char *)")]
     public delegate* unmanaged[Cdecl]<int*, GitRefdbBackend*, sbyte*, int> Exists;

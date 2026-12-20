@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -29,4 +29,5 @@ public enum GitFeatureT : uint
     GIT_FEATURE_COMPRESSION = (1 << 9),
     GIT_FEATURE_SHA1 = (1 << 10),
     GIT_FEATURE_SHA256 = (1 << 11),
+    GIT_FEATURE_HTTP = (1 << 12),
 }

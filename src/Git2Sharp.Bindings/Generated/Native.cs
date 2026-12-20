@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -27,7 +27,9 @@ using static Git2Sharp.Bindings.GitOidT;
 using static Git2Sharp.Bindings.GitReferenceFormatT;
 using static Git2Sharp.Bindings.GitReferenceT;
 using static Git2Sharp.Bindings.GitRevspecT;
-using static Git2Sharp.Bindings.GitStatusOptT;
+using static Git2Sharp.Bindings.GitStatusOptionT;
+using static Git2Sharp.Bindings.GitStatusRenamesT;
+using static Git2Sharp.Bindings.GitStatusT;
 
 namespace Git2Sharp.Bindings;
 
@@ -50,8 +52,21 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_libgit2_opts")]
     public static extern int GitLibgit2Opts(int option, __arglist);
 
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_libgit2_buildinfo")]
+    [return: NativeTypeName("const char *")]
+    public static extern sbyte* GitLibgit2Buildinfo(GitBuildinfoT info);
+
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_buf_dispose")]
     public static extern void GitBufDispose(GitBuf* buffer);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_oid_from_string")]
+    public static extern int GitOidFromString(GitOid* @out, [NativeTypeName("const char *")] sbyte* str, GitOidT type);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_oid_from_prefix")]
+    public static extern int GitOidFromPrefix(GitOid* @out, [NativeTypeName("const char *")] sbyte* str, [NativeTypeName("size_t")] nuint len, GitOidT type);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_oid_from_raw")]
+    public static extern int GitOidFromRaw(GitOid* @out, [NativeTypeName("const unsigned char *")] byte* raw, GitOidT type);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_oid_fromstr")]
     public static extern int GitOidFromstr(GitOid* @out, [NativeTypeName("const char *")] sbyte* str);
@@ -119,7 +134,7 @@ public static unsafe partial class Native
     public static extern int GitIndexerOptionsInit(GitIndexerOptions* opts, [NativeTypeName("unsigned int")] uint version);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_indexer_new")]
-    public static extern int GitIndexerNew(GitIndexer** @out, [NativeTypeName("const char *")] sbyte* path, [NativeTypeName("unsigned int")] uint mode, GitOdb* odb, GitIndexerOptions* opts);
+    public static extern int GitIndexerNew(GitIndexer** @out, [NativeTypeName("const char *")] sbyte* path, GitIndexerOptions* opts);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_indexer_append")]
     public static extern int GitIndexerAppend(GitIndexer* idx, [NativeTypeName("const void *")] void* data, [NativeTypeName("size_t")] nuint size, GitIndexerProgress* stats);
@@ -138,11 +153,20 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_indexer_free")]
     public static extern void GitIndexerFree(GitIndexer* idx);
 
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_options_init")]
+    public static extern int GitOdbOptionsInit(GitOdbOptions* opts, [NativeTypeName("unsigned int")] uint version);
+
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_new")]
     public static extern int GitOdbNew(GitOdb** odb);
 
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_new_ext")]
+    public static extern int GitOdbNewExt(GitOdb** odb, [NativeTypeName("const git_odb_options *")] GitOdbOptions* opts);
+
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_open")]
     public static extern int GitOdbOpen(GitOdb** odb_out, [NativeTypeName("const char *")] sbyte* objects_dir);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_open_ext")]
+    public static extern int GitOdbOpenExt(GitOdb** odb_out, [NativeTypeName("const char *")] sbyte* objects_dir, [NativeTypeName("const git_odb_options *")] GitOdbOptions* opts);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_add_disk_alternate")]
     public static extern int GitOdbAddDiskAlternate(GitOdb* odb, [NativeTypeName("const char *")] sbyte* path);
@@ -199,16 +223,10 @@ public static unsafe partial class Native
     public static extern int GitOdbOpenRstream(GitOdbStream** @out, [NativeTypeName("size_t *")] nuint* len, GitObjectT* type, GitOdb* db, [NativeTypeName("const git_oid *")] GitOid* oid);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_write_pack")]
-    public static extern int GitOdbWritePack(GitOdbWritepack** @out, GitOdb* db, [NativeTypeName("git_indexer_progress_cb")] delegate* unmanaged[Cdecl]<GitIndexerProgress*, void*, int> progress_cb, void* progress_payload);
+    public static extern int GitOdbWritePack(GitOdbWritepack** @out, GitOdb* db, [NativeTypeName("git_indexer_progress_cb")] delegate* unmanaged[Cdecl]<GitIndexerProgress*, void*, int> progress_cb, void* payload);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_write_multi_pack_index")]
     public static extern int GitOdbWriteMultiPackIndex(GitOdb* db);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_hash")]
-    public static extern int GitOdbHash(GitOid* oid, [NativeTypeName("const void *")] void* data, [NativeTypeName("size_t")] nuint len, GitObjectT object_type);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_hashfile")]
-    public static extern int GitOdbHashfile(GitOid* oid, [NativeTypeName("const char *")] sbyte* path, GitObjectT object_type);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_object_dup")]
     public static extern int GitOdbObjectDup(GitOdbObject** dest, GitOdbObject* source);
@@ -247,6 +265,182 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_set_commit_graph")]
     public static extern int GitOdbSetCommitGraph(GitOdb* odb, GitCommitGraph* cgraph);
 
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_strarray_dispose")]
+    public static extern void GitStrarrayDispose(GitStrarray* array);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_lookup")]
+    public static extern int GitReferenceLookup(GitReference** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* name);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_name_to_id")]
+    public static extern int GitReferenceNameToId(GitOid* @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* name);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_dwim")]
+    public static extern int GitReferenceDwim(GitReference** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* shorthand);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_symbolic_create_matching")]
+    public static extern int GitReferenceSymbolicCreateMatching(GitReference** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* name, [NativeTypeName("const char *")] sbyte* target, int force, [NativeTypeName("const char *")] sbyte* current_value, [NativeTypeName("const char *")] sbyte* log_message);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_symbolic_create")]
+    public static extern int GitReferenceSymbolicCreate(GitReference** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* name, [NativeTypeName("const char *")] sbyte* target, int force, [NativeTypeName("const char *")] sbyte* log_message);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_create")]
+    public static extern int GitReferenceCreate(GitReference** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* name, [NativeTypeName("const git_oid *")] GitOid* id, int force, [NativeTypeName("const char *")] sbyte* log_message);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_create_matching")]
+    public static extern int GitReferenceCreateMatching(GitReference** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* name, [NativeTypeName("const git_oid *")] GitOid* id, int force, [NativeTypeName("const git_oid *")] GitOid* current_id, [NativeTypeName("const char *")] sbyte* log_message);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_target")]
+    [return: NativeTypeName("const git_oid *")]
+    public static extern GitOid* GitReferenceTarget([NativeTypeName("const git_reference *")] GitReference* @ref);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_target_peel")]
+    [return: NativeTypeName("const git_oid *")]
+    public static extern GitOid* GitReferenceTargetPeel([NativeTypeName("const git_reference *")] GitReference* @ref);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_symbolic_target")]
+    [return: NativeTypeName("const char *")]
+    public static extern sbyte* GitReferenceSymbolicTarget([NativeTypeName("const git_reference *")] GitReference* @ref);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_type")]
+    public static extern GitReferenceT GitReferenceType([NativeTypeName("const git_reference *")] GitReference* @ref);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_name")]
+    [return: NativeTypeName("const char *")]
+    public static extern sbyte* GitReferenceName([NativeTypeName("const git_reference *")] GitReference* @ref);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_resolve")]
+    public static extern int GitReferenceResolve(GitReference** @out, [NativeTypeName("const git_reference *")] GitReference* @ref);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_owner")]
+    public static extern GitRepository* GitReferenceOwner([NativeTypeName("const git_reference *")] GitReference* @ref);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_symbolic_set_target")]
+    public static extern int GitReferenceSymbolicSetTarget(GitReference** @out, GitReference* @ref, [NativeTypeName("const char *")] sbyte* target, [NativeTypeName("const char *")] sbyte* log_message);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_set_target")]
+    public static extern int GitReferenceSetTarget(GitReference** @out, GitReference* @ref, [NativeTypeName("const git_oid *")] GitOid* id, [NativeTypeName("const char *")] sbyte* log_message);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_rename")]
+    public static extern int GitReferenceRename(GitReference** new_ref, GitReference* @ref, [NativeTypeName("const char *")] sbyte* new_name, int force, [NativeTypeName("const char *")] sbyte* log_message);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_delete")]
+    public static extern int GitReferenceDelete(GitReference* @ref);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_remove")]
+    public static extern int GitReferenceRemove(GitRepository* repo, [NativeTypeName("const char *")] sbyte* name);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_list")]
+    public static extern int GitReferenceList(GitStrarray* array, GitRepository* repo);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_foreach")]
+    public static extern int GitReferenceForeach(GitRepository* repo, [NativeTypeName("git_reference_foreach_cb")] delegate* unmanaged[Cdecl]<GitReference*, void*, int> callback, void* payload);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_foreach_name")]
+    public static extern int GitReferenceForeachName(GitRepository* repo, [NativeTypeName("git_reference_foreach_name_cb")] delegate* unmanaged[Cdecl]<sbyte*, void*, int> callback, void* payload);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_dup")]
+    public static extern int GitReferenceDup(GitReference** dest, GitReference* source);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_free")]
+    public static extern void GitReferenceFree(GitReference* @ref);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_cmp")]
+    public static extern int GitReferenceCmp([NativeTypeName("const git_reference *")] GitReference* ref1, [NativeTypeName("const git_reference *")] GitReference* ref2);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_iterator_new")]
+    public static extern int GitReferenceIteratorNew(GitReferenceIterator** @out, GitRepository* repo);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_iterator_glob_new")]
+    public static extern int GitReferenceIteratorGlobNew(GitReferenceIterator** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* glob);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_next")]
+    public static extern int GitReferenceNext(GitReference** @out, GitReferenceIterator* iter);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_next_name")]
+    public static extern int GitReferenceNextName([NativeTypeName("const char **")] sbyte** @out, GitReferenceIterator* iter);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_iterator_free")]
+    public static extern void GitReferenceIteratorFree(GitReferenceIterator* iter);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_foreach_glob")]
+    public static extern int GitReferenceForeachGlob(GitRepository* repo, [NativeTypeName("const char *")] sbyte* glob, [NativeTypeName("git_reference_foreach_name_cb")] delegate* unmanaged[Cdecl]<sbyte*, void*, int> callback, void* payload);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_has_log")]
+    public static extern int GitReferenceHasLog(GitRepository* repo, [NativeTypeName("const char *")] sbyte* refname);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_ensure_log")]
+    public static extern int GitReferenceEnsureLog(GitRepository* repo, [NativeTypeName("const char *")] sbyte* refname);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_is_branch")]
+    public static extern int GitReferenceIsBranch([NativeTypeName("const git_reference *")] GitReference* @ref);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_is_remote")]
+    public static extern int GitReferenceIsRemote([NativeTypeName("const git_reference *")] GitReference* @ref);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_is_tag")]
+    public static extern int GitReferenceIsTag([NativeTypeName("const git_reference *")] GitReference* @ref);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_is_note")]
+    public static extern int GitReferenceIsNote([NativeTypeName("const git_reference *")] GitReference* @ref);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_normalize_name")]
+    public static extern int GitReferenceNormalizeName([NativeTypeName("char *")] sbyte* buffer_out, [NativeTypeName("size_t")] nuint buffer_size, [NativeTypeName("const char *")] sbyte* name, [NativeTypeName("unsigned int")] uint flags);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_peel")]
+    public static extern int GitReferencePeel(GitObject** @out, [NativeTypeName("const git_reference *")] GitReference* @ref, GitObjectT type);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_name_is_valid")]
+    public static extern int GitReferenceNameIsValid(int* valid, [NativeTypeName("const char *")] sbyte* refname);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_shorthand")]
+    [return: NativeTypeName("const char *")]
+    public static extern sbyte* GitReferenceShorthand([NativeTypeName("const git_reference *")] GitReference* @ref);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_refdb_new")]
+    public static extern int GitRefdbNew(GitRefdb** @out, GitRepository* repo);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_refdb_open")]
+    public static extern int GitRefdbOpen(GitRefdb** @out, GitRepository* repo);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_refdb_compress")]
+    public static extern int GitRefdbCompress(GitRefdb* refdb);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_refdb_free")]
+    public static extern void GitRefdbFree(GitRefdb* refdb);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_options_init")]
+    public static extern int GitFilterOptionsInit(GitFilterOptions* opts, [NativeTypeName("unsigned int")] uint version);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_load")]
+    public static extern int GitFilterListLoad(GitFilterList** filters, GitRepository* repo, GitBlob* blob, [NativeTypeName("const char *")] sbyte* path, GitFilterModeT mode, [NativeTypeName("uint32_t")] uint flags);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_load_ext")]
+    public static extern int GitFilterListLoadExt(GitFilterList** filters, GitRepository* repo, GitBlob* blob, [NativeTypeName("const char *")] sbyte* path, GitFilterModeT mode, GitFilterOptions* opts);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_contains")]
+    public static extern int GitFilterListContains(GitFilterList* filters, [NativeTypeName("const char *")] sbyte* name);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_apply_to_buffer")]
+    public static extern int GitFilterListApplyToBuffer(GitBuf* @out, GitFilterList* filters, [NativeTypeName("const char *")] sbyte* @in, [NativeTypeName("size_t")] nuint in_len);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_apply_to_file")]
+    public static extern int GitFilterListApplyToFile(GitBuf* @out, GitFilterList* filters, GitRepository* repo, [NativeTypeName("const char *")] sbyte* path);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_apply_to_blob")]
+    public static extern int GitFilterListApplyToBlob(GitBuf* @out, GitFilterList* filters, GitBlob* blob);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_stream_buffer")]
+    public static extern int GitFilterListStreamBuffer(GitFilterList* filters, [NativeTypeName("const char *")] sbyte* buffer, [NativeTypeName("size_t")] nuint len, GitWritestream* target);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_stream_file")]
+    public static extern int GitFilterListStreamFile(GitFilterList* filters, GitRepository* repo, [NativeTypeName("const char *")] sbyte* path, GitWritestream* target);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_stream_blob")]
+    public static extern int GitFilterListStreamBlob(GitFilterList* filters, GitBlob* blob, GitWritestream* target);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_free")]
+    public static extern void GitFilterListFree(GitFilterList* filters);
+
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_object_lookup")]
     public static extern int GitObjectLookup(GitObject** @object, GitRepository* repo, [NativeTypeName("const git_oid *")] GitOid* id, GitObjectT type);
 
@@ -279,8 +473,8 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_object_string2type")]
     public static extern GitObjectT GitObjectString2type([NativeTypeName("const char *")] sbyte* str);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_object_typeisloose")]
-    public static extern int GitObjectTypeisloose(GitObjectT type);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_object_type_is_valid")]
+    public static extern int GitObjectTypeIsValid(GitObjectT type);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_object_peel")]
     public static extern int GitObjectPeel(GitObject** peeled, [NativeTypeName("const git_object *")] GitObject* @object, GitObjectT target_type);
@@ -288,8 +482,17 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_object_dup")]
     public static extern int GitObjectDup(GitObject** dest, GitObject* source);
 
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_object_id_options_init")]
+    public static extern int GitObjectIdOptionsInit(GitObjectIdOptions* opts, [NativeTypeName("unsigned int")] uint version);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_object_id_from_buffer")]
+    public static extern int GitObjectIdFromBuffer(GitOid* oid_out, [NativeTypeName("const void *")] void* buf, [NativeTypeName("size_t")] nuint len, [NativeTypeName("const git_object_id_options *")] GitObjectIdOptions* opts);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_object_id_from_file")]
+    public static extern int GitObjectIdFromFile(GitOid* oid_out, [NativeTypeName("const char *")] sbyte* path, [NativeTypeName("const git_object_id_options *")] GitObjectIdOptions* opts);
+
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_object_rawcontent_is_valid")]
-    public static extern int GitObjectRawcontentIsValid(int* valid, [NativeTypeName("const char *")] sbyte* buf, [NativeTypeName("size_t")] nuint len, GitObjectT object_type);
+    public static extern int GitObjectRawcontentIsValid(int* valid, [NativeTypeName("const char *")] sbyte* buf, [NativeTypeName("size_t")] nuint len, GitObjectT object_type, GitOidT oid_type);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_lookup")]
     public static extern int GitCommitLookup(GitCommit** commit, GitRepository* repo, [NativeTypeName("const git_oid *")] GitOid* id);
@@ -379,14 +582,35 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_extract_signature")]
     public static extern int GitCommitExtractSignature(GitBuf* signature, GitBuf* signed_data, GitRepository* repo, GitOid* commit_id, [NativeTypeName("const char *")] sbyte* field);
 
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commitbuilder_add_header")]
+    public static extern int GitCommitbuilderAddHeader(GitCommitbuilder* builder, [NativeTypeName("const char *")] sbyte* field, [NativeTypeName("const char *")] sbyte* value);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_create_options_init")]
+    public static extern int GitCommitCreateOptionsInit(GitCommitCreateOptions* opts, [NativeTypeName("unsigned int")] uint version);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_create_from_stage")]
+    public static extern int GitCommitCreateFromStage(GitOid* id, GitRepository* repo, [NativeTypeName("const char *")] sbyte* message, [NativeTypeName("const git_commit_create_options *")] GitCommitCreateOptions* opts);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_create_ext_options_init")]
+    public static extern int GitCommitCreateExtOptionsInit(GitCommitCreateExtOptions* opts, [NativeTypeName("unsigned int")] uint version);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_create_ext")]
+    public static extern int GitCommitCreateExt(GitOid* id_out, GitRepository* repo, [NativeTypeName("const git_signature *")] GitSignature* author, [NativeTypeName("const git_signature *")] GitSignature* committer, [NativeTypeName("const char *")] sbyte* message, [NativeTypeName("const git_tree *")] GitTree* tree, [NativeTypeName("size_t")] nuint parent_count, [NativeTypeName("git_commit *const[]")] GitCommit** parents, [NativeTypeName("const git_commit_create_ext_options *")] GitCommitCreateExtOptions* opts);
+
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_create")]
     public static extern int GitCommitCreate(GitOid* id, GitRepository* repo, [NativeTypeName("const char *")] sbyte* update_ref, [NativeTypeName("const git_signature *")] GitSignature* author, [NativeTypeName("const git_signature *")] GitSignature* committer, [NativeTypeName("const char *")] sbyte* message_encoding, [NativeTypeName("const char *")] sbyte* message, [NativeTypeName("const git_tree *")] GitTree* tree, [NativeTypeName("size_t")] nuint parent_count, [NativeTypeName("const git_commit *[]")] GitCommit** parents);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_create_v")]
     public static extern int GitCommitCreateV(GitOid* id, GitRepository* repo, [NativeTypeName("const char *")] sbyte* update_ref, [NativeTypeName("const git_signature *")] GitSignature* author, [NativeTypeName("const git_signature *")] GitSignature* committer, [NativeTypeName("const char *")] sbyte* message_encoding, [NativeTypeName("const char *")] sbyte* message, [NativeTypeName("const git_tree *")] GitTree* tree, [NativeTypeName("size_t")] nuint parent_count, __arglist);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_create_from_stage")]
-    public static extern int GitCommitCreateFromStage(GitOid* id, GitRepository* repo, [NativeTypeName("const char *")] sbyte* message, [NativeTypeName("const git_commit_create_options *")] GitCommitCreateOptions* opts);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_create_from_tree")]
+    public static extern int GitCommitCreateFromTree(GitOid* id, GitRepository* repo, [NativeTypeName("const git_tree *")] GitTree* tree, [NativeTypeName("const char *")] sbyte* message, [NativeTypeName("const git_commit_create_options *")] GitCommitCreateOptions* opts);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_amend_from_stage")]
+    public static extern int GitCommitAmendFromStage(GitOid* id, GitRepository* repo, [NativeTypeName("const char *")] sbyte* message, [NativeTypeName("const git_commit_create_options *")] GitCommitCreateOptions* opts);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_amend_from_tree")]
+    public static extern int GitCommitAmendFromTree(GitOid* id, GitRepository* repo, [NativeTypeName("const git_tree *")] GitTree* tree, [NativeTypeName("const char *")] sbyte* message, [NativeTypeName("const git_commit_create_options *")] GitCommitCreateOptions* opts);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_amend")]
     public static extern int GitCommitAmend(GitOid* id, [NativeTypeName("const git_commit *")] GitCommit* commit_to_amend, [NativeTypeName("const char *")] sbyte* update_ref, [NativeTypeName("const git_signature *")] GitSignature* author, [NativeTypeName("const git_signature *")] GitSignature* committer, [NativeTypeName("const char *")] sbyte* message_encoding, [NativeTypeName("const char *")] sbyte* message, [NativeTypeName("const git_tree *")] GitTree* tree);
@@ -670,136 +894,158 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_tree_create_updated")]
     public static extern int GitTreeCreateUpdated(GitOid* @out, GitRepository* repo, GitTree* baseline, [NativeTypeName("size_t")] nuint nupdates, [NativeTypeName("const git_tree_update *")] GitTreeUpdate* updates);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_strarray_dispose")]
-    public static extern void GitStrarrayDispose(GitStrarray* array);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_options_init")]
+    public static extern int GitIndexOptionsInit(GitIndexOptions* opts, [NativeTypeName("unsigned int")] uint version);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_lookup")]
-    public static extern int GitReferenceLookup(GitReference** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* name);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_open")]
+    public static extern int GitIndexOpen(GitIndex** index_out, [NativeTypeName("const char *")] sbyte* index_path);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_name_to_id")]
-    public static extern int GitReferenceNameToId(GitOid* @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* name);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_open_ext")]
+    public static extern int GitIndexOpenExt(GitIndex** index_out, [NativeTypeName("const char *")] sbyte* index_path, [NativeTypeName("const git_index_options *")] GitIndexOptions* opts);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_dwim")]
-    public static extern int GitReferenceDwim(GitReference** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* shorthand);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_new")]
+    public static extern int GitIndexNew(GitIndex** index_out);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_symbolic_create_matching")]
-    public static extern int GitReferenceSymbolicCreateMatching(GitReference** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* name, [NativeTypeName("const char *")] sbyte* target, int force, [NativeTypeName("const char *")] sbyte* current_value, [NativeTypeName("const char *")] sbyte* log_message);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_new_ext")]
+    public static extern int GitIndexNewExt(GitIndex** index_out, [NativeTypeName("const git_index_options *")] GitIndexOptions* opts);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_symbolic_create")]
-    public static extern int GitReferenceSymbolicCreate(GitReference** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* name, [NativeTypeName("const char *")] sbyte* target, int force, [NativeTypeName("const char *")] sbyte* log_message);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_free")]
+    public static extern void GitIndexFree(GitIndex* index);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_create")]
-    public static extern int GitReferenceCreate(GitReference** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* name, [NativeTypeName("const git_oid *")] GitOid* id, int force, [NativeTypeName("const char *")] sbyte* log_message);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_owner")]
+    public static extern GitRepository* GitIndexOwner([NativeTypeName("const git_index *")] GitIndex* index);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_create_matching")]
-    public static extern int GitReferenceCreateMatching(GitReference** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* name, [NativeTypeName("const git_oid *")] GitOid* id, int force, [NativeTypeName("const git_oid *")] GitOid* current_id, [NativeTypeName("const char *")] sbyte* log_message);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_caps")]
+    public static extern int GitIndexCaps([NativeTypeName("const git_index *")] GitIndex* index);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_target")]
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_set_caps")]
+    public static extern int GitIndexSetCaps(GitIndex* index, int caps);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_version")]
+    [return: NativeTypeName("unsigned int")]
+    public static extern uint GitIndexVersion(GitIndex* index);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_set_version")]
+    public static extern int GitIndexSetVersion(GitIndex* index, [NativeTypeName("unsigned int")] uint version);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_read")]
+    public static extern int GitIndexRead(GitIndex* index, int force);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_write")]
+    public static extern int GitIndexWrite(GitIndex* index);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_path")]
+    [return: NativeTypeName("const char *")]
+    public static extern sbyte* GitIndexPath([NativeTypeName("const git_index *")] GitIndex* index);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_checksum")]
     [return: NativeTypeName("const git_oid *")]
-    public static extern GitOid* GitReferenceTarget([NativeTypeName("const git_reference *")] GitReference* @ref);
+    public static extern GitOid* GitIndexChecksum(GitIndex* index);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_target_peel")]
-    [return: NativeTypeName("const git_oid *")]
-    public static extern GitOid* GitReferenceTargetPeel([NativeTypeName("const git_reference *")] GitReference* @ref);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_read_tree")]
+    public static extern int GitIndexReadTree(GitIndex* index, [NativeTypeName("const git_tree *")] GitTree* tree);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_symbolic_target")]
-    [return: NativeTypeName("const char *")]
-    public static extern sbyte* GitReferenceSymbolicTarget([NativeTypeName("const git_reference *")] GitReference* @ref);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_write_tree")]
+    public static extern int GitIndexWriteTree(GitOid* @out, GitIndex* index);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_type")]
-    public static extern GitReferenceT GitReferenceType([NativeTypeName("const git_reference *")] GitReference* @ref);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_write_tree_to")]
+    public static extern int GitIndexWriteTreeTo(GitOid* @out, GitIndex* index, GitRepository* repo);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_name")]
-    [return: NativeTypeName("const char *")]
-    public static extern sbyte* GitReferenceName([NativeTypeName("const git_reference *")] GitReference* @ref);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_entrycount")]
+    [return: NativeTypeName("size_t")]
+    public static extern nuint GitIndexEntrycount([NativeTypeName("const git_index *")] GitIndex* index);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_resolve")]
-    public static extern int GitReferenceResolve(GitReference** @out, [NativeTypeName("const git_reference *")] GitReference* @ref);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_clear")]
+    public static extern int GitIndexClear(GitIndex* index);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_owner")]
-    public static extern GitRepository* GitReferenceOwner([NativeTypeName("const git_reference *")] GitReference* @ref);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_get_byindex")]
+    [return: NativeTypeName("const git_index_entry *")]
+    public static extern GitIndexEntry* GitIndexGetByindex(GitIndex* index, [NativeTypeName("size_t")] nuint n);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_symbolic_set_target")]
-    public static extern int GitReferenceSymbolicSetTarget(GitReference** @out, GitReference* @ref, [NativeTypeName("const char *")] sbyte* target, [NativeTypeName("const char *")] sbyte* log_message);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_get_bypath")]
+    [return: NativeTypeName("const git_index_entry *")]
+    public static extern GitIndexEntry* GitIndexGetBypath(GitIndex* index, [NativeTypeName("const char *")] sbyte* path, int stage);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_set_target")]
-    public static extern int GitReferenceSetTarget(GitReference** @out, GitReference* @ref, [NativeTypeName("const git_oid *")] GitOid* id, [NativeTypeName("const char *")] sbyte* log_message);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_remove")]
+    public static extern int GitIndexRemove(GitIndex* index, [NativeTypeName("const char *")] sbyte* path, int stage);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_rename")]
-    public static extern int GitReferenceRename(GitReference** new_ref, GitReference* @ref, [NativeTypeName("const char *")] sbyte* new_name, int force, [NativeTypeName("const char *")] sbyte* log_message);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_remove_directory")]
+    public static extern int GitIndexRemoveDirectory(GitIndex* index, [NativeTypeName("const char *")] sbyte* dir, int stage);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_delete")]
-    public static extern int GitReferenceDelete(GitReference* @ref);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_add")]
+    public static extern int GitIndexAdd(GitIndex* index, [NativeTypeName("const git_index_entry *")] GitIndexEntry* source_entry);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_remove")]
-    public static extern int GitReferenceRemove(GitRepository* repo, [NativeTypeName("const char *")] sbyte* name);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_entry_stage")]
+    public static extern int GitIndexEntryStage([NativeTypeName("const git_index_entry *")] GitIndexEntry* entry);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_list")]
-    public static extern int GitReferenceList(GitStrarray* array, GitRepository* repo);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_entry_is_conflict")]
+    public static extern int GitIndexEntryIsConflict([NativeTypeName("const git_index_entry *")] GitIndexEntry* entry);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_foreach")]
-    public static extern int GitReferenceForeach(GitRepository* repo, [NativeTypeName("git_reference_foreach_cb")] delegate* unmanaged[Cdecl]<GitReference*, void*, int> callback, void* payload);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_iterator_new")]
+    public static extern int GitIndexIteratorNew(GitIndexIterator** iterator_out, GitIndex* index);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_foreach_name")]
-    public static extern int GitReferenceForeachName(GitRepository* repo, [NativeTypeName("git_reference_foreach_name_cb")] delegate* unmanaged[Cdecl]<sbyte*, void*, int> callback, void* payload);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_iterator_next")]
+    public static extern int GitIndexIteratorNext([NativeTypeName("const git_index_entry **")] GitIndexEntry** @out, GitIndexIterator* iterator);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_dup")]
-    public static extern int GitReferenceDup(GitReference** dest, GitReference* source);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_iterator_free")]
+    public static extern void GitIndexIteratorFree(GitIndexIterator* iterator);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_free")]
-    public static extern void GitReferenceFree(GitReference* @ref);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_add_bypath")]
+    public static extern int GitIndexAddBypath(GitIndex* index, [NativeTypeName("const char *")] sbyte* path);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_cmp")]
-    public static extern int GitReferenceCmp([NativeTypeName("const git_reference *")] GitReference* ref1, [NativeTypeName("const git_reference *")] GitReference* ref2);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_add_from_buffer")]
+    public static extern int GitIndexAddFromBuffer(GitIndex* index, [NativeTypeName("const git_index_entry *")] GitIndexEntry* entry, [NativeTypeName("const void *")] void* buffer, [NativeTypeName("size_t")] nuint len);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_iterator_new")]
-    public static extern int GitReferenceIteratorNew(GitReferenceIterator** @out, GitRepository* repo);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_remove_bypath")]
+    public static extern int GitIndexRemoveBypath(GitIndex* index, [NativeTypeName("const char *")] sbyte* path);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_iterator_glob_new")]
-    public static extern int GitReferenceIteratorGlobNew(GitReferenceIterator** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* glob);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_add_all")]
+    public static extern int GitIndexAddAll(GitIndex* index, [NativeTypeName("const git_strarray *")] GitStrarray* pathspec, [NativeTypeName("unsigned int")] uint flags, [NativeTypeName("git_index_matched_path_cb")] delegate* unmanaged[Cdecl]<sbyte*, sbyte*, void*, int> callback, void* payload);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_next")]
-    public static extern int GitReferenceNext(GitReference** @out, GitReferenceIterator* iter);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_remove_all")]
+    public static extern int GitIndexRemoveAll(GitIndex* index, [NativeTypeName("const git_strarray *")] GitStrarray* pathspec, [NativeTypeName("git_index_matched_path_cb")] delegate* unmanaged[Cdecl]<sbyte*, sbyte*, void*, int> callback, void* payload);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_next_name")]
-    public static extern int GitReferenceNextName([NativeTypeName("const char **")] sbyte** @out, GitReferenceIterator* iter);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_update_all")]
+    public static extern int GitIndexUpdateAll(GitIndex* index, [NativeTypeName("const git_strarray *")] GitStrarray* pathspec, [NativeTypeName("git_index_matched_path_cb")] delegate* unmanaged[Cdecl]<sbyte*, sbyte*, void*, int> callback, void* payload);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_iterator_free")]
-    public static extern void GitReferenceIteratorFree(GitReferenceIterator* iter);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_find")]
+    public static extern int GitIndexFind([NativeTypeName("size_t *")] nuint* at_pos, GitIndex* index, [NativeTypeName("const char *")] sbyte* path);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_foreach_glob")]
-    public static extern int GitReferenceForeachGlob(GitRepository* repo, [NativeTypeName("const char *")] sbyte* glob, [NativeTypeName("git_reference_foreach_name_cb")] delegate* unmanaged[Cdecl]<sbyte*, void*, int> callback, void* payload);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_find_prefix")]
+    public static extern int GitIndexFindPrefix([NativeTypeName("size_t *")] nuint* at_pos, GitIndex* index, [NativeTypeName("const char *")] sbyte* prefix);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_has_log")]
-    public static extern int GitReferenceHasLog(GitRepository* repo, [NativeTypeName("const char *")] sbyte* refname);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_conflict_add")]
+    public static extern int GitIndexConflictAdd(GitIndex* index, [NativeTypeName("const git_index_entry *")] GitIndexEntry* ancestor_entry, [NativeTypeName("const git_index_entry *")] GitIndexEntry* our_entry, [NativeTypeName("const git_index_entry *")] GitIndexEntry* their_entry);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_ensure_log")]
-    public static extern int GitReferenceEnsureLog(GitRepository* repo, [NativeTypeName("const char *")] sbyte* refname);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_conflict_get")]
+    public static extern int GitIndexConflictGet([NativeTypeName("const git_index_entry **")] GitIndexEntry** ancestor_out, [NativeTypeName("const git_index_entry **")] GitIndexEntry** our_out, [NativeTypeName("const git_index_entry **")] GitIndexEntry** their_out, GitIndex* index, [NativeTypeName("const char *")] sbyte* path);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_is_branch")]
-    public static extern int GitReferenceIsBranch([NativeTypeName("const git_reference *")] GitReference* @ref);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_conflict_remove")]
+    public static extern int GitIndexConflictRemove(GitIndex* index, [NativeTypeName("const char *")] sbyte* path);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_is_remote")]
-    public static extern int GitReferenceIsRemote([NativeTypeName("const git_reference *")] GitReference* @ref);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_conflict_cleanup")]
+    public static extern int GitIndexConflictCleanup(GitIndex* index);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_is_tag")]
-    public static extern int GitReferenceIsTag([NativeTypeName("const git_reference *")] GitReference* @ref);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_has_conflicts")]
+    public static extern int GitIndexHasConflicts([NativeTypeName("const git_index *")] GitIndex* index);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_is_note")]
-    public static extern int GitReferenceIsNote([NativeTypeName("const git_reference *")] GitReference* @ref);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_conflict_iterator_new")]
+    public static extern int GitIndexConflictIteratorNew(GitIndexConflictIterator** iterator_out, GitIndex* index);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_normalize_name")]
-    public static extern int GitReferenceNormalizeName([NativeTypeName("char *")] sbyte* buffer_out, [NativeTypeName("size_t")] nuint buffer_size, [NativeTypeName("const char *")] sbyte* name, [NativeTypeName("unsigned int")] uint flags);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_conflict_next")]
+    public static extern int GitIndexConflictNext([NativeTypeName("const git_index_entry **")] GitIndexEntry** ancestor_out, [NativeTypeName("const git_index_entry **")] GitIndexEntry** our_out, [NativeTypeName("const git_index_entry **")] GitIndexEntry** their_out, GitIndexConflictIterator* iterator);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_peel")]
-    public static extern int GitReferencePeel(GitObject** @out, [NativeTypeName("const git_reference *")] GitReference* @ref, GitObjectT type);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_conflict_iterator_free")]
+    public static extern void GitIndexConflictIteratorFree(GitIndexConflictIterator* iterator);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_name_is_valid")]
-    public static extern int GitReferenceNameIsValid(int* valid, [NativeTypeName("const char *")] sbyte* refname);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_extension_lookup")]
+    public static extern int GitIndexExtensionLookup(GitBuf* @out, GitIndex* index, [NativeTypeName("const char *")] sbyte* signature);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reference_shorthand")]
-    [return: NativeTypeName("const char *")]
-    public static extern sbyte* GitReferenceShorthand([NativeTypeName("const git_reference *")] GitReference* @ref);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_extension_add")]
+    public static extern int GitIndexExtensionAdd(GitIndex* index, [NativeTypeName("const char *")] sbyte* signature, [NativeTypeName("const char *")] sbyte* data, [NativeTypeName("size_t")] nuint data_len);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_extension_remove")]
+    public static extern int GitIndexExtensionRemove(GitIndex* index, [NativeTypeName("const char *")] sbyte* signature);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_diff_options_init")]
     public static extern int GitDiffOptionsInit(GitDiffOptions* opts, [NativeTypeName("unsigned int")] uint version);
@@ -874,6 +1120,9 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_diff_from_buffer")]
     public static extern int GitDiffFromBuffer(GitDiff** @out, [NativeTypeName("const char *")] sbyte* content, [NativeTypeName("size_t")] nuint content_len);
 
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_diff_from_buffer_ext")]
+    public static extern int GitDiffFromBufferExt(GitDiff** @out, [NativeTypeName("const char *")] sbyte* content, [NativeTypeName("size_t")] nuint content_len, GitDiffParseOptions* opts);
+
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_diff_get_stats")]
     public static extern int GitDiffGetStats(GitDiffStats** @out, GitDiff* diff);
 
@@ -912,6 +1161,9 @@ public static unsafe partial class Native
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_attr_value")]
     public static extern GitAttrValueT GitAttrValue([NativeTypeName("const char *")] sbyte* attr);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_attr_options_init")]
+    public static extern int GitAttrOptionsInit(GitAttrOptions* opts, [NativeTypeName("unsigned int")] uint version);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_attr_get")]
     public static extern int GitAttrGet([NativeTypeName("const char **")] sbyte** value_out, GitRepository* repo, [NativeTypeName("uint32_t")] uint flags, [NativeTypeName("const char *")] sbyte* path, [NativeTypeName("const char *")] sbyte* name);
@@ -1104,141 +1356,6 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_checkout_tree")]
     public static extern int GitCheckoutTree(GitRepository* repo, [NativeTypeName("const git_object *")] GitObject* treeish, [NativeTypeName("const git_checkout_options *")] GitCheckoutOptions* opts);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_open")]
-    public static extern int GitIndexOpen(GitIndex** index_out, [NativeTypeName("const char *")] sbyte* index_path);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_new")]
-    public static extern int GitIndexNew(GitIndex** index_out);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_free")]
-    public static extern void GitIndexFree(GitIndex* index);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_owner")]
-    public static extern GitRepository* GitIndexOwner([NativeTypeName("const git_index *")] GitIndex* index);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_caps")]
-    public static extern int GitIndexCaps([NativeTypeName("const git_index *")] GitIndex* index);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_set_caps")]
-    public static extern int GitIndexSetCaps(GitIndex* index, int caps);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_version")]
-    [return: NativeTypeName("unsigned int")]
-    public static extern uint GitIndexVersion(GitIndex* index);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_set_version")]
-    public static extern int GitIndexSetVersion(GitIndex* index, [NativeTypeName("unsigned int")] uint version);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_read")]
-    public static extern int GitIndexRead(GitIndex* index, int force);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_write")]
-    public static extern int GitIndexWrite(GitIndex* index);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_path")]
-    [return: NativeTypeName("const char *")]
-    public static extern sbyte* GitIndexPath([NativeTypeName("const git_index *")] GitIndex* index);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_checksum")]
-    [return: NativeTypeName("const git_oid *")]
-    public static extern GitOid* GitIndexChecksum(GitIndex* index);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_read_tree")]
-    public static extern int GitIndexReadTree(GitIndex* index, [NativeTypeName("const git_tree *")] GitTree* tree);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_write_tree")]
-    public static extern int GitIndexWriteTree(GitOid* @out, GitIndex* index);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_write_tree_to")]
-    public static extern int GitIndexWriteTreeTo(GitOid* @out, GitIndex* index, GitRepository* repo);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_entrycount")]
-    [return: NativeTypeName("size_t")]
-    public static extern nuint GitIndexEntrycount([NativeTypeName("const git_index *")] GitIndex* index);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_clear")]
-    public static extern int GitIndexClear(GitIndex* index);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_get_byindex")]
-    [return: NativeTypeName("const git_index_entry *")]
-    public static extern GitIndexEntry* GitIndexGetByindex(GitIndex* index, [NativeTypeName("size_t")] nuint n);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_get_bypath")]
-    [return: NativeTypeName("const git_index_entry *")]
-    public static extern GitIndexEntry* GitIndexGetBypath(GitIndex* index, [NativeTypeName("const char *")] sbyte* path, int stage);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_remove")]
-    public static extern int GitIndexRemove(GitIndex* index, [NativeTypeName("const char *")] sbyte* path, int stage);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_remove_directory")]
-    public static extern int GitIndexRemoveDirectory(GitIndex* index, [NativeTypeName("const char *")] sbyte* dir, int stage);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_add")]
-    public static extern int GitIndexAdd(GitIndex* index, [NativeTypeName("const git_index_entry *")] GitIndexEntry* source_entry);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_entry_stage")]
-    public static extern int GitIndexEntryStage([NativeTypeName("const git_index_entry *")] GitIndexEntry* entry);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_entry_is_conflict")]
-    public static extern int GitIndexEntryIsConflict([NativeTypeName("const git_index_entry *")] GitIndexEntry* entry);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_iterator_new")]
-    public static extern int GitIndexIteratorNew(GitIndexIterator** iterator_out, GitIndex* index);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_iterator_next")]
-    public static extern int GitIndexIteratorNext([NativeTypeName("const git_index_entry **")] GitIndexEntry** @out, GitIndexIterator* iterator);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_iterator_free")]
-    public static extern void GitIndexIteratorFree(GitIndexIterator* iterator);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_add_bypath")]
-    public static extern int GitIndexAddBypath(GitIndex* index, [NativeTypeName("const char *")] sbyte* path);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_add_from_buffer")]
-    public static extern int GitIndexAddFromBuffer(GitIndex* index, [NativeTypeName("const git_index_entry *")] GitIndexEntry* entry, [NativeTypeName("const void *")] void* buffer, [NativeTypeName("size_t")] nuint len);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_remove_bypath")]
-    public static extern int GitIndexRemoveBypath(GitIndex* index, [NativeTypeName("const char *")] sbyte* path);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_add_all")]
-    public static extern int GitIndexAddAll(GitIndex* index, [NativeTypeName("const git_strarray *")] GitStrarray* pathspec, [NativeTypeName("unsigned int")] uint flags, [NativeTypeName("git_index_matched_path_cb")] delegate* unmanaged[Cdecl]<sbyte*, sbyte*, void*, int> callback, void* payload);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_remove_all")]
-    public static extern int GitIndexRemoveAll(GitIndex* index, [NativeTypeName("const git_strarray *")] GitStrarray* pathspec, [NativeTypeName("git_index_matched_path_cb")] delegate* unmanaged[Cdecl]<sbyte*, sbyte*, void*, int> callback, void* payload);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_update_all")]
-    public static extern int GitIndexUpdateAll(GitIndex* index, [NativeTypeName("const git_strarray *")] GitStrarray* pathspec, [NativeTypeName("git_index_matched_path_cb")] delegate* unmanaged[Cdecl]<sbyte*, sbyte*, void*, int> callback, void* payload);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_find")]
-    public static extern int GitIndexFind([NativeTypeName("size_t *")] nuint* at_pos, GitIndex* index, [NativeTypeName("const char *")] sbyte* path);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_find_prefix")]
-    public static extern int GitIndexFindPrefix([NativeTypeName("size_t *")] nuint* at_pos, GitIndex* index, [NativeTypeName("const char *")] sbyte* prefix);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_conflict_add")]
-    public static extern int GitIndexConflictAdd(GitIndex* index, [NativeTypeName("const git_index_entry *")] GitIndexEntry* ancestor_entry, [NativeTypeName("const git_index_entry *")] GitIndexEntry* our_entry, [NativeTypeName("const git_index_entry *")] GitIndexEntry* their_entry);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_conflict_get")]
-    public static extern int GitIndexConflictGet([NativeTypeName("const git_index_entry **")] GitIndexEntry** ancestor_out, [NativeTypeName("const git_index_entry **")] GitIndexEntry** our_out, [NativeTypeName("const git_index_entry **")] GitIndexEntry** their_out, GitIndex* index, [NativeTypeName("const char *")] sbyte* path);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_conflict_remove")]
-    public static extern int GitIndexConflictRemove(GitIndex* index, [NativeTypeName("const char *")] sbyte* path);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_conflict_cleanup")]
-    public static extern int GitIndexConflictCleanup(GitIndex* index);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_has_conflicts")]
-    public static extern int GitIndexHasConflicts([NativeTypeName("const git_index *")] GitIndex* index);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_conflict_iterator_new")]
-    public static extern int GitIndexConflictIteratorNew(GitIndexConflictIterator** iterator_out, GitIndex* index);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_conflict_next")]
-    public static extern int GitIndexConflictNext([NativeTypeName("const git_index_entry **")] GitIndexEntry** ancestor_out, [NativeTypeName("const git_index_entry **")] GitIndexEntry** our_out, [NativeTypeName("const git_index_entry **")] GitIndexEntry** their_out, GitIndexConflictIterator* iterator);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_index_conflict_iterator_free")]
-    public static extern void GitIndexConflictIteratorFree(GitIndexConflictIterator* iterator);
-
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_merge_file_input_init")]
     public static extern int GitMergeFileInputInit(GitMergeFileInput* opts, [NativeTypeName("unsigned int")] uint version);
 
@@ -1395,7 +1512,7 @@ public static unsafe partial class Native
     public static extern int GitPackbuilderWriteBuf(GitBuf* buf, GitPackbuilder* pb);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_packbuilder_write")]
-    public static extern int GitPackbuilderWrite(GitPackbuilder* pb, [NativeTypeName("const char *")] sbyte* path, [NativeTypeName("unsigned int")] uint mode, [NativeTypeName("git_indexer_progress_cb")] delegate* unmanaged[Cdecl]<GitIndexerProgress*, void*, int> progress_cb, void* progress_cb_payload);
+    public static extern int GitPackbuilderWrite(GitPackbuilder* pb, [NativeTypeName("const char *")] sbyte* path, [NativeTypeName("unsigned int")] uint mode, [NativeTypeName("git_indexer_progress_cb")] delegate* unmanaged[Cdecl]<GitIndexerProgress*, void*, int> progress_cb, void* payload);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_packbuilder_hash")]
     [return: NativeTypeName("const git_oid *")]
@@ -1417,7 +1534,7 @@ public static unsafe partial class Native
     public static extern nuint GitPackbuilderWritten(GitPackbuilder* pb);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_packbuilder_set_callbacks")]
-    public static extern int GitPackbuilderSetCallbacks(GitPackbuilder* pb, [NativeTypeName("git_packbuilder_progress")] delegate* unmanaged[Cdecl]<int, uint, uint, void*, int> progress_cb, void* progress_cb_payload);
+    public static extern int GitPackbuilderSetCallbacks(GitPackbuilder* pb, [NativeTypeName("git_packbuilder_progress")] delegate* unmanaged[Cdecl]<int, uint, uint, void*, int> progress_cb, void* payload);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_packbuilder_free")]
     public static extern void GitPackbuilderFree(GitPackbuilder* pb);
@@ -1596,9 +1713,6 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_config_find_system")]
     public static extern int GitConfigFindSystem(GitBuf* @out);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_config_find_programdata")]
-    public static extern int GitConfigFindProgramdata(GitBuf* @out);
-
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_config_open_default")]
     public static extern int GitConfigOpenDefault(GitConfig** @out);
 
@@ -1738,36 +1852,6 @@ public static unsafe partial class Native
     [return: NativeTypeName("const git_error *")]
     public static extern GitError* GitErrorLast();
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_load")]
-    public static extern int GitFilterListLoad(GitFilterList** filters, GitRepository* repo, GitBlob* blob, [NativeTypeName("const char *")] sbyte* path, GitFilterModeT mode, [NativeTypeName("uint32_t")] uint flags);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_load_ext")]
-    public static extern int GitFilterListLoadExt(GitFilterList** filters, GitRepository* repo, GitBlob* blob, [NativeTypeName("const char *")] sbyte* path, GitFilterModeT mode, GitFilterOptions* opts);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_contains")]
-    public static extern int GitFilterListContains(GitFilterList* filters, [NativeTypeName("const char *")] sbyte* name);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_apply_to_buffer")]
-    public static extern int GitFilterListApplyToBuffer(GitBuf* @out, GitFilterList* filters, [NativeTypeName("const char *")] sbyte* @in, [NativeTypeName("size_t")] nuint in_len);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_apply_to_file")]
-    public static extern int GitFilterListApplyToFile(GitBuf* @out, GitFilterList* filters, GitRepository* repo, [NativeTypeName("const char *")] sbyte* path);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_apply_to_blob")]
-    public static extern int GitFilterListApplyToBlob(GitBuf* @out, GitFilterList* filters, GitBlob* blob);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_stream_buffer")]
-    public static extern int GitFilterListStreamBuffer(GitFilterList* filters, [NativeTypeName("const char *")] sbyte* buffer, [NativeTypeName("size_t")] nuint len, GitWritestream* target);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_stream_file")]
-    public static extern int GitFilterListStreamFile(GitFilterList* filters, GitRepository* repo, [NativeTypeName("const char *")] sbyte* path, GitWritestream* target);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_stream_blob")]
-    public static extern int GitFilterListStreamBlob(GitFilterList* filters, GitBlob* blob, GitWritestream* target);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_filter_list_free")]
-    public static extern void GitFilterListFree(GitFilterList* filters);
-
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_rebase_options_init")]
     public static extern int GitRebaseOptionsInit(GitRebaseOptions* opts, [NativeTypeName("unsigned int")] uint version);
 
@@ -1870,31 +1954,28 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_options_init")]
     public static extern int GitStatusOptionsInit(GitStatusOptions* opts, [NativeTypeName("unsigned int")] uint version);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_foreach")]
-    public static extern int GitStatusForeach(GitRepository* repo, [NativeTypeName("git_status_cb")] delegate* unmanaged[Cdecl]<sbyte*, uint, void*, int> callback, void* payload);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_foreach_ext")]
-    public static extern int GitStatusForeachExt(GitRepository* repo, [NativeTypeName("const git_status_options *")] GitStatusOptions* opts, [NativeTypeName("git_status_cb")] delegate* unmanaged[Cdecl]<sbyte*, uint, void*, int> callback, void* payload);
-
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_file")]
     public static extern int GitStatusFile([NativeTypeName("unsigned int *")] uint* status_flags, GitRepository* repo, [NativeTypeName("const char *")] sbyte* path);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_list_new")]
-    public static extern int GitStatusListNew(GitStatusList** @out, GitRepository* repo, [NativeTypeName("const git_status_options *")] GitStatusOptions* opts);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_should_ignore")]
+    public static extern int GitStatusShouldIgnore(int* ignored, GitRepository* repo, [NativeTypeName("const char *")] sbyte* path);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_list_entrycount")]
-    [return: NativeTypeName("size_t")]
-    public static extern nuint GitStatusListEntrycount(GitStatusList* statuslist);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_workdir")]
+    public static extern int GitStatusWorkdir(GitStatus** @out, GitRepository* repo, [NativeTypeName("const git_status_options *")] GitStatusOptions* opts);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_byindex")]
     [return: NativeTypeName("const git_status_entry *")]
-    public static extern GitStatusEntry* GitStatusByindex(GitStatusList* statuslist, [NativeTypeName("size_t")] nuint idx);
+    public static extern GitStatusEntry* GitStatusByindex(GitStatus* status, [NativeTypeName("size_t")] nuint idx);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_list_free")]
-    public static extern void GitStatusListFree(GitStatusList* statuslist);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_entrycount")]
+    [return: NativeTypeName("size_t")]
+    public static extern nuint GitStatusEntrycount(GitStatus* status);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_should_ignore")]
-    public static extern int GitStatusShouldIgnore(int* ignored, GitRepository* repo, [NativeTypeName("const char *")] sbyte* path);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_free")]
+    public static extern void GitStatusFree(GitStatus* status);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_workdir_foreach")]
+    public static extern int GitStatusWorkdirForeach(GitRepository* repo, [NativeTypeName("const git_status_options *")] GitStatusOptions* opts, [NativeTypeName("git_status_cb")] delegate* unmanaged[Cdecl]<sbyte*, uint, void*, int> callback, void* payload);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_submodule_update_options_init")]
     public static extern int GitSubmoduleUpdateOptionsInit(GitSubmoduleUpdateOptions* opts, [NativeTypeName("unsigned int")] uint version);
@@ -2097,6 +2178,9 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_buf_free")]
     public static extern void GitBufFree(GitBuf* buffer);
 
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_config_find_programdata")]
+    public static extern int GitConfigFindProgramdata(GitBuf* @out);
+
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_diff_format_email")]
     public static extern int GitDiffFormatEmail(GitBuf* @out, GitDiff* diff, [NativeTypeName("const git_diff_format_email_options *")] GitDiffFormatEmailOptions* opts);
 
@@ -2105,6 +2189,26 @@ public static unsafe partial class Native
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_diff_format_email_options_init")]
     public static extern int GitDiffFormatEmailOptionsInit(GitDiffFormatEmailOptions* opts, [NativeTypeName("unsigned int")] uint version);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_foreach")]
+    public static extern int GitStatusForeach(GitRepository* repo, [NativeTypeName("git_status_cb")] delegate* unmanaged[Cdecl]<sbyte*, uint, void*, int> callback, void* payload);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_foreach_ext")]
+    public static extern int GitStatusForeachExt(GitRepository* repo, [NativeTypeName("const git_status_options *")] GitStatusOptions* opts, [NativeTypeName("git_status_cb")] delegate* unmanaged[Cdecl]<sbyte*, uint, void*, int> callback, void* payload);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_list_new")]
+    public static extern int GitStatusListNew([NativeTypeName("git_status_list **")] GitStatus** @out, GitRepository* repo, [NativeTypeName("const git_status_options *")] GitStatusOptions* opts);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_list_entrycount")]
+    [return: NativeTypeName("size_t")]
+    public static extern nuint GitStatusListEntrycount([NativeTypeName("git_status_list *")] GitStatus* statuslist);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_list_byindex")]
+    [return: NativeTypeName("const git_status_entry *")]
+    public static extern GitStatusEntry* GitStatusListByindex([NativeTypeName("git_status_list *")] GitStatus* statuslist, [NativeTypeName("size_t")] nuint idx);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_list_free")]
+    public static extern void GitStatusListFree([NativeTypeName("git_status_list *")] GitStatus* statuslist);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="giterr_last")]
     [return: NativeTypeName("const git_error *")]
@@ -2125,6 +2229,15 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_object__size")]
     [return: NativeTypeName("size_t")]
     public static extern nuint GitObjectSize(GitObjectT type);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_object_typeisloose")]
+    public static extern int GitObjectTypeisloose(GitObjectT type);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_hash")]
+    public static extern int GitOdbHash(GitOid* oid, [NativeTypeName("const void *")] void* data, [NativeTypeName("size_t")] nuint len, GitObjectT object_type);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_hashfile")]
+    public static extern int GitOdbHashfile(GitOid* oid, [NativeTypeName("const char *")] sbyte* path, GitObjectT object_type);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_remote_is_valid_name")]
     public static extern int GitRemoteIsValidName([NativeTypeName("const char *")] sbyte* remote_name);
@@ -2262,6 +2375,9 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_worktree_prune_init_options")]
     public static extern int GitWorktreePruneInitOptions(GitWorktreePruneOptions* opts, [NativeTypeName("unsigned int")] uint version);
 
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_email_create_options_init")]
+    public static extern int GitEmailCreateOptionsInit(GitEmailCreateOptions* opts, [NativeTypeName("unsigned int")] uint version);
+
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_email_create_from_commit")]
     public static extern int GitEmailCreateFromCommit(GitBuf* @out, GitCommit* commit, [NativeTypeName("const git_email_create_options *")] GitEmailCreateOptions* opts);
 
@@ -2374,14 +2490,20 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_note_foreach")]
     public static extern int GitNoteForeach(GitRepository* repo, [NativeTypeName("const char *")] sbyte* notes_ref, [NativeTypeName("git_note_foreach_cb")] delegate* unmanaged[Cdecl]<GitOid*, GitOid*, void*, int> note_cb, void* payload);
 
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_backend_pack_options_init")]
+    public static extern int GitOdbBackendPackOptionsInit(GitOdbBackendPackOptions* opts, [NativeTypeName("unsigned int")] uint version);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_backend_loose_options_init")]
+    public static extern int GitOdbBackendLooseOptionsInit(GitOdbBackendLooseOptions* opts, [NativeTypeName("unsigned int")] uint version);
+
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_backend_pack")]
-    public static extern int GitOdbBackendPack(GitOdbBackend** @out, [NativeTypeName("const char *")] sbyte* objects_dir);
+    public static extern int GitOdbBackendPack(GitOdbBackend** @out, [NativeTypeName("const char *")] sbyte* objects_dir, [NativeTypeName("const git_odb_backend_pack_options *")] GitOdbBackendPackOptions* opts);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_backend_one_pack")]
-    public static extern int GitOdbBackendOnePack(GitOdbBackend** @out, [NativeTypeName("const char *")] sbyte* index_file);
+    public static extern int GitOdbBackendOnePack(GitOdbBackend** @out, [NativeTypeName("const char *")] sbyte* index_file, [NativeTypeName("const git_odb_backend_pack_options *")] GitOdbBackendPackOptions* opts);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_odb_backend_loose")]
-    public static extern int GitOdbBackendLoose(GitOdbBackend** @out, [NativeTypeName("const char *")] sbyte* objects_dir, int compression_level, int do_fsync, [NativeTypeName("unsigned int")] uint dir_mode, [NativeTypeName("unsigned int")] uint file_mode);
+    public static extern int GitOdbBackendLoose(GitOdbBackend** @out, [NativeTypeName("const char *")] sbyte* objects_dir, GitOdbBackendLooseOptions* opts);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_patch_owner")]
     public static extern GitRepository* GitPatchOwner([NativeTypeName("const git_patch *")] GitPatch* patch);
@@ -2475,18 +2597,6 @@ public static unsafe partial class Native
     [return: NativeTypeName("const char *")]
     public static extern sbyte* GitPathspecMatchListFailedEntry([NativeTypeName("const git_pathspec_match_list *")] GitPathspecMatchList* m, [NativeTypeName("size_t")] nuint pos);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_refdb_new")]
-    public static extern int GitRefdbNew(GitRefdb** @out, GitRepository* repo);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_refdb_open")]
-    public static extern int GitRefdbOpen(GitRefdb** @out, GitRepository* repo);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_refdb_compress")]
-    public static extern int GitRefdbCompress(GitRefdb* refdb);
-
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_refdb_free")]
-    public static extern void GitRefdbFree(GitRefdb* refdb);
-
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_reflog_read")]
     public static extern int GitReflogRead(GitReflog** @out, GitRepository* repo, [NativeTypeName("const char *")] sbyte* name);
 
@@ -2576,6 +2686,9 @@ public static unsafe partial class Native
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_revwalk_sorting")]
     public static extern int GitRevwalkSorting(GitRevwalk* walk, [NativeTypeName("unsigned int")] uint sort_mode);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_revwalk_pathspec")]
+    public static extern int GitRevwalkPathspec(GitRevwalk* walk, GitPathspec* pathspec);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_revwalk_push_range")]
     public static extern int GitRevwalkPushRange(GitRevwalk* walk, [NativeTypeName("const char *")] sbyte* range);
@@ -2724,7 +2837,7 @@ public static unsafe partial class Native
     public static extern int GitCommitGraphOpenOptionsInit(GitCommitGraphOpenOptions* opts, [NativeTypeName("unsigned int")] uint version);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_graph_open")]
-    public static extern int GitCommitGraphOpen(GitCommitGraph** cgraph_out, [NativeTypeName("const char *")] sbyte* objects_dir);
+    public static extern int GitCommitGraphOpen(GitCommitGraph** cgraph_out, [NativeTypeName("const char *")] sbyte* objects_dir, [NativeTypeName("const git_commit_graph_open_options *")] GitCommitGraphOpenOptions* options);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_commit_graph_free")]
     public static extern void GitCommitGraphFree(GitCommitGraph* cgraph);
@@ -2756,6 +2869,9 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_config_add_backend")]
     public static extern int GitConfigAddBackend(GitConfig* cfg, GitConfigBackend* file, GitConfigLevelT level, [NativeTypeName("const git_repository *")] GitRepository* repo, int force);
 
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_config_backend_memory_options_init")]
+    public static extern int GitConfigBackendMemoryOptionsInit(GitConfigBackendMemoryOptions* opts, [NativeTypeName("unsigned int")] uint version);
+
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_config_backend_from_string")]
     public static extern int GitConfigBackendFromString(GitConfigBackend** @out, [NativeTypeName("const char *")] sbyte* cfg, [NativeTypeName("size_t")] nuint len, GitConfigBackendMemoryOptions* opts);
 
@@ -2771,8 +2887,8 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_diff_get_perfdata")]
     public static extern int GitDiffGetPerfdata(GitDiffPerfdata* @out, [NativeTypeName("const git_diff *")] GitDiff* diff);
 
-    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_list_get_perfdata")]
-    public static extern int GitStatusListGetPerfdata(GitDiffPerfdata* @out, [NativeTypeName("const git_status_list *")] GitStatusList* status);
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_status_get_perfdata")]
+    public static extern int GitStatusGetPerfdata(GitDiffPerfdata* @out, [NativeTypeName("const git_status *")] GitStatus* status);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_email_create_from_diff")]
     public static extern int GitEmailCreateFromDiff(GitBuf* @out, GitDiff* diff, [NativeTypeName("size_t")] nuint patch_idx, [NativeTypeName("size_t")] nuint patch_count, [NativeTypeName("const git_oid *")] GitOid* commit_id, [NativeTypeName("const char *")] sbyte* summary, [NativeTypeName("const char *")] sbyte* body, [NativeTypeName("const git_signature *")] GitSignature* author, [NativeTypeName("const git_email_create_options *")] GitEmailCreateOptions* opts);
@@ -2930,7 +3046,7 @@ public static unsafe partial class Native
     public static extern int GitMidxWriterOptionsInit(GitMidxWriterOptions* opts, [NativeTypeName("unsigned int")] uint version);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_midx_writer_new")]
-    public static extern int GitMidxWriterNew(GitMidxWriter** @out, [NativeTypeName("const char *")] sbyte* pack_dir);
+    public static extern int GitMidxWriterNew(GitMidxWriter** @out, [NativeTypeName("const char *")] sbyte* pack_dir, GitMidxWriterOptions* options);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_midx_writer_free")]
     public static extern void GitMidxWriterFree(GitMidxWriter* w);
@@ -2968,6 +3084,9 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_refdb_backend_fs")]
     public static extern int GitRefdbBackendFs(GitRefdbBackend** backend_out, GitRepository* repo);
 
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_refdb_backend_reftable")]
+    public static extern int GitRefdbBackendReftable(GitRefdbBackend** backend_out, GitRepository* repo);
+
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_refdb_set_backend")]
     public static extern int GitRefdbSetBackend(GitRefdb* refdb, GitRefdbBackend* backend);
 
@@ -2980,8 +3099,14 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_remote_connect_options_dispose")]
     public static extern void GitRemoteConnectOptionsDispose(GitRemoteConnectOptions* opts);
 
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_repository_new_options_init")]
+    public static extern int GitRepositoryNewOptionsInit(GitRepositoryNewOptions* opts, [NativeTypeName("unsigned int")] uint version);
+
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_repository_new")]
     public static extern int GitRepositoryNew(GitRepository** @out);
+
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_repository_new_ext")]
+    public static extern int GitRepositoryNewExt(GitRepository** @out, GitRepositoryNewOptions* opts);
 
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_repository__cleanup")]
     public static extern int GitRepositoryCleanup(GitRepository* repo);
@@ -3037,6 +3162,9 @@ public static unsafe partial class Native
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_transport_local")]
     public static extern int GitTransportLocal(GitTransport** @out, GitRemote* owner, void* payload);
 
+    [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_transport_bundle")]
+    public static extern int GitTransportBundle(GitTransport** @out, GitRemote* owner, void* payload);
+
     [DllImport("git2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true,EntryPoint="git_transport_smart")]
     public static extern int GitTransportSmart(GitTransport** @out, GitRemote* owner, void* payload);
 
@@ -3076,11 +3204,20 @@ public static unsafe partial class Native
     [NativeTypeName("#define GIT_OID_SHA1_HEXZERO \"0000000000000000000000000000000000000000\"")]
     public static ReadOnlySpan<byte> GIT_OID_SHA1_HEXZERO => "0000000000000000000000000000000000000000"u8;
 
-    [NativeTypeName("#define GIT_OID_MAX_SIZE GIT_OID_SHA1_SIZE")]
-    public const int GIT_OID_MAX_SIZE = 20;
+    [NativeTypeName("#define GIT_OID_SHA256_SIZE 32")]
+    public const int GIT_OID_SHA256_SIZE = 32;
 
-    [NativeTypeName("#define GIT_OID_MAX_HEXSIZE GIT_OID_SHA1_HEXSIZE")]
-    public const int GIT_OID_MAX_HEXSIZE = (20 * 2);
+    [NativeTypeName("#define GIT_OID_SHA256_HEXSIZE (GIT_OID_SHA256_SIZE * 2)")]
+    public const int GIT_OID_SHA256_HEXSIZE = (32 * 2);
+
+    [NativeTypeName("#define GIT_OID_SHA256_HEXZERO \"0000000000000000000000000000000000000000000000000000000000000000\"")]
+    public static ReadOnlySpan<byte> GIT_OID_SHA256_HEXZERO => "0000000000000000000000000000000000000000000000000000000000000000"u8;
+
+    [NativeTypeName("#define GIT_OID_MAX_SIZE GIT_OID_SHA256_SIZE")]
+    public const int GIT_OID_MAX_SIZE = 32;
+
+    [NativeTypeName("#define GIT_OID_MAX_HEXSIZE GIT_OID_SHA256_HEXSIZE")]
+    public const int GIT_OID_MAX_HEXSIZE = (32 * 2);
 
     [NativeTypeName("#define GIT_OID_MINPREFIXLEN 4")]
     public const int GIT_OID_MINPREFIXLEN = 4;
@@ -3091,14 +3228,35 @@ public static unsafe partial class Native
     [NativeTypeName("#define GIT_ODB_OPTIONS_VERSION 1")]
     public const int GIT_ODB_OPTIONS_VERSION = 1;
 
+    [NativeTypeName("#define GIT_FILTER_OPTIONS_VERSION 1")]
+    public const int GIT_FILTER_OPTIONS_VERSION = 1;
+
     [NativeTypeName("#define GIT_OBJECT_SIZE_MAX UINT64_MAX")]
     public static readonly nuint GIT_OBJECT_SIZE_MAX = unchecked((nuint)(18446744073709551615U));
+
+    [NativeTypeName("#define GIT_OBJECT_ID_OPTIONS_VERSION 1")]
+    public const int GIT_OBJECT_ID_OPTIONS_VERSION = 1;
 
     [NativeTypeName("#define GIT_COMMIT_CREATE_OPTIONS_VERSION 1")]
     public const int GIT_COMMIT_CREATE_OPTIONS_VERSION = 1;
 
+    [NativeTypeName("#define GIT_COMMIT_CREATE_EXT_OPTIONS_VERSION 1")]
+    public const int GIT_COMMIT_CREATE_EXT_OPTIONS_VERSION = 1;
+
     [NativeTypeName("#define GIT_REPOSITORY_INIT_OPTIONS_VERSION 1")]
     public const int GIT_REPOSITORY_INIT_OPTIONS_VERSION = 1;
+
+    [NativeTypeName("#define GIT_INDEX_ENTRY_NAMEMASK (0x0fff)")]
+    public const int GIT_INDEX_ENTRY_NAMEMASK = (0x0fff);
+
+    [NativeTypeName("#define GIT_INDEX_ENTRY_STAGEMASK (0x3000)")]
+    public const int GIT_INDEX_ENTRY_STAGEMASK = (0x3000);
+
+    [NativeTypeName("#define GIT_INDEX_ENTRY_STAGESHIFT 12")]
+    public const int GIT_INDEX_ENTRY_STAGESHIFT = 12;
+
+    [NativeTypeName("#define GIT_INDEX_OPTIONS_VERSION 1")]
+    public const int GIT_INDEX_OPTIONS_VERSION = 1;
 
     [NativeTypeName("#define GIT_DIFF_OPTIONS_VERSION 1")]
     public const int GIT_DIFF_OPTIONS_VERSION = 1;
@@ -3147,15 +3305,6 @@ public static unsafe partial class Native
 
     [NativeTypeName("#define GIT_CHECKOUT_OPTIONS_VERSION 1")]
     public const int GIT_CHECKOUT_OPTIONS_VERSION = 1;
-
-    [NativeTypeName("#define GIT_INDEX_ENTRY_NAMEMASK (0x0fff)")]
-    public const int GIT_INDEX_ENTRY_NAMEMASK = (0x0fff);
-
-    [NativeTypeName("#define GIT_INDEX_ENTRY_STAGEMASK (0x3000)")]
-    public const int GIT_INDEX_ENTRY_STAGEMASK = (0x3000);
-
-    [NativeTypeName("#define GIT_INDEX_ENTRY_STAGESHIFT 12")]
-    public const int GIT_INDEX_ENTRY_STAGESHIFT = 12;
 
     [NativeTypeName("#define GIT_MERGE_FILE_INPUT_VERSION 1")]
     public const int GIT_MERGE_FILE_INPUT_VERSION = 1;
@@ -3208,9 +3357,6 @@ public static unsafe partial class Native
     [NativeTypeName("#define GIT_DESCRIBE_FORMAT_OPTIONS_VERSION 1")]
     public const int GIT_DESCRIBE_FORMAT_OPTIONS_VERSION = 1;
 
-    [NativeTypeName("#define GIT_FILTER_OPTIONS_VERSION 1")]
-    public const int GIT_FILTER_OPTIONS_VERSION = 1;
-
     [NativeTypeName("#define GIT_REBASE_OPTIONS_VERSION 1")]
     public const int GIT_REBASE_OPTIONS_VERSION = 1;
 
@@ -3225,9 +3371,6 @@ public static unsafe partial class Native
 
     [NativeTypeName("#define GIT_STASH_APPLY_OPTIONS_VERSION 1")]
     public const int GIT_STASH_APPLY_OPTIONS_VERSION = 1;
-
-    [NativeTypeName("#define GIT_STATUS_OPT_DEFAULTS (GIT_STATUS_OPT_INCLUDE_IGNORED | \\\n\tGIT_STATUS_OPT_INCLUDE_UNTRACKED | \\\n\tGIT_STATUS_OPT_RECURSE_UNTRACKED_DIRS)")]
-    public const int GIT_STATUS_OPT_DEFAULTS = ((int)GIT_STATUS_OPT_INCLUDE_IGNORED | (int)GIT_STATUS_OPT_INCLUDE_UNTRACKED | (int)GIT_STATUS_OPT_RECURSE_UNTRACKED_DIRS);
 
     [NativeTypeName("#define GIT_STATUS_OPTIONS_VERSION 1")]
     public const int GIT_STATUS_OPTIONS_VERSION = 1;
@@ -3277,8 +3420,83 @@ public static unsafe partial class Native
     [NativeTypeName("#define GIT_CVAR_STRING GIT_CONFIGMAP_STRING")]
     public const int GIT_CVAR_STRING = (int)GIT_CONFIGMAP_STRING;
 
+    [NativeTypeName("#define GIT_CONFIG_LEVEL_PROGRAMDATA 1")]
+    public const int GIT_CONFIG_LEVEL_PROGRAMDATA = 1;
+
+    [NativeTypeName("#define GIT_DIFF_UPDATE_INDEX (1u << 15)")]
+    public const uint GIT_DIFF_UPDATE_INDEX = (1U << 15);
+
     [NativeTypeName("#define GIT_DIFF_FORMAT_EMAIL_OPTIONS_VERSION 1")]
     public const int GIT_DIFF_FORMAT_EMAIL_OPTIONS_VERSION = 1;
+
+    [NativeTypeName("#define GIT_STATUS_WT_NEW GIT_STATUS_WORKDIR_NEW")]
+    public const int GIT_STATUS_WT_NEW = (int)GIT_STATUS_WORKDIR_NEW;
+
+    [NativeTypeName("#define GIT_STATUS_WT_MODIFIED GIT_STATUS_WORKDIR_MODIFIED")]
+    public const int GIT_STATUS_WT_MODIFIED = (int)GIT_STATUS_WORKDIR_MODIFIED;
+
+    [NativeTypeName("#define GIT_STATUS_WT_DELETED GIT_STATUS_WORKDIR_DELETED")]
+    public const int GIT_STATUS_WT_DELETED = (int)GIT_STATUS_WORKDIR_DELETED;
+
+    [NativeTypeName("#define GIT_STATUS_WT_TYPECHANGE GIT_STATUS_WORKDIR_TYPECHANGE")]
+    public const int GIT_STATUS_WT_TYPECHANGE = (int)GIT_STATUS_WORKDIR_TYPECHANGE;
+
+    [NativeTypeName("#define GIT_STATUS_WT_RENAMED GIT_STATUS_WORKDIR_RENAMED")]
+    public const int GIT_STATUS_WT_RENAMED = (int)GIT_STATUS_WORKDIR_RENAMED;
+
+    [NativeTypeName("#define GIT_STATUS_WT_UNREADABLE GIT_STATUS_WORKDIR_UNREADABLE")]
+    public const int GIT_STATUS_WT_UNREADABLE = (int)GIT_STATUS_WORKDIR_UNREADABLE;
+
+    [NativeTypeName("#define GIT_STATUS_WT_COPIED GIT_STATUS_WORKDIR_COPIED")]
+    public const int GIT_STATUS_WT_COPIED = (int)GIT_STATUS_WORKDIR_COPIED;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_INCLUDE_UNTRACKED GIT_STATUS_INCLUDE_UNTRACKED")]
+    public const int GIT_STATUS_OPT_INCLUDE_UNTRACKED = (int)GIT_STATUS_INCLUDE_UNTRACKED;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_INCLUDE_IGNORED GIT_STATUS_INCLUDE_IGNORED")]
+    public const int GIT_STATUS_OPT_INCLUDE_IGNORED = (int)GIT_STATUS_INCLUDE_IGNORED;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_INCLUDE_UNMODIFIED GIT_STATUS_INCLUDE_UNMODIFIED")]
+    public const int GIT_STATUS_OPT_INCLUDE_UNMODIFIED = (int)GIT_STATUS_INCLUDE_UNMODIFIED;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_EXCLUDE_SUBMODULES GIT_STATUS_EXCLUDE_SUBMODULES")]
+    public const int GIT_STATUS_OPT_EXCLUDE_SUBMODULES = (int)GIT_STATUS_EXCLUDE_SUBMODULES;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_RECURSE_UNTRACKED_DIRS GIT_STATUS_RECURSE_UNTRACKED_DIRS")]
+    public const int GIT_STATUS_OPT_RECURSE_UNTRACKED_DIRS = (int)GIT_STATUS_RECURSE_UNTRACKED_DIRS;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_DISABLE_PATHSPEC_MATCH GIT_STATUS_DISABLE_PATHSPEC_MATCH")]
+    public const int GIT_STATUS_OPT_DISABLE_PATHSPEC_MATCH = (int)GIT_STATUS_DISABLE_PATHSPEC_MATCH;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_RECURSE_IGNORED_DIRS GIT_STATUS_RECURSE_IGNORED_DIRS")]
+    public const int GIT_STATUS_OPT_RECURSE_IGNORED_DIRS = (int)GIT_STATUS_RECURSE_IGNORED_DIRS;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_RENAMES_HEAD_TO_INDEX GIT_STATUS_RENAMES_HEAD_TO_INDEX")]
+    public const int GIT_STATUS_OPT_RENAMES_HEAD_TO_INDEX = (int)GIT_STATUS_RENAMES_HEAD_TO_INDEX;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_RENAMES_INDEX_TO_WORKDIR GIT_STATUS_RENAMES_INDEX_TO_WORKDIR")]
+    public const int GIT_STATUS_OPT_RENAMES_INDEX_TO_WORKDIR = (int)GIT_STATUS_RENAMES_INDEX_TO_WORKDIR;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_SORT_CASE_SENSITIVELY GIT_STATUS_SORT_CASE_SENSITIVELY")]
+    public const int GIT_STATUS_OPT_SORT_CASE_SENSITIVELY = (int)GIT_STATUS_SORT_CASE_SENSITIVELY;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_SORT_CASE_INSENSITIVELY GIT_STATUS_SORT_CASE_INSENSITIVELY")]
+    public const int GIT_STATUS_OPT_SORT_CASE_INSENSITIVELY = (int)GIT_STATUS_SORT_CASE_INSENSITIVELY;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_RENAMES_FROM_REWRITES GIT_STATUS_RENAMES_FROM_REWRITES")]
+    public const int GIT_STATUS_OPT_RENAMES_FROM_REWRITES = (int)GIT_STATUS_RENAMES_FROM_REWRITES;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_UPDATE_INDEX (1u << 13)")]
+    public const uint GIT_STATUS_OPT_UPDATE_INDEX = (1U << 13);
+
+    [NativeTypeName("#define GIT_STATUS_OPT_INCLUDE_UNREADABLE GIT_STATUS_INCLUDE_UNREADABLE")]
+    public const int GIT_STATUS_OPT_INCLUDE_UNREADABLE = (int)GIT_STATUS_INCLUDE_UNREADABLE;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_INCLUDE_UNREADABLE_AS_UNTRACKED GIT_STATUS_INCLUDE_UNREADABLE_AS_UNTRACKED")]
+    public const int GIT_STATUS_OPT_INCLUDE_UNREADABLE_AS_UNTRACKED = (int)GIT_STATUS_INCLUDE_UNREADABLE_AS_UNTRACKED;
+
+    [NativeTypeName("#define GIT_STATUS_OPT_DEFAULTS (GIT_STATUS_OPT_INCLUDE_IGNORED | \\\n        GIT_STATUS_OPT_INCLUDE_UNTRACKED | \\\n        GIT_STATUS_OPT_RECURSE_UNTRACKED_DIRS)")]
+    public const int GIT_STATUS_OPT_DEFAULTS = ((int)GIT_STATUS_INCLUDE_IGNORED | (int)GIT_STATUS_INCLUDE_UNTRACKED | (int)GIT_STATUS_RECURSE_UNTRACKED_DIRS);
 
     [NativeTypeName("#define GITERR_NONE GIT_ERROR_NONE")]
     public const int GITERR_NONE = (int)GIT_ERROR_NONE;
@@ -3478,11 +3696,11 @@ public static unsafe partial class Native
     [NativeTypeName("#define GIT_OBJ__EXT2 5")]
     public const int GIT_OBJ__EXT2 = 5;
 
-    [NativeTypeName("#define GIT_OBJ_OFS_DELTA GIT_OBJECT_OFS_DELTA")]
-    public const int GIT_OBJ_OFS_DELTA = (int)GIT_OBJECT_OFS_DELTA;
+    [NativeTypeName("#define GIT_OBJ_OFS_DELTA 6")]
+    public const int GIT_OBJ_OFS_DELTA = 6;
 
-    [NativeTypeName("#define GIT_OBJ_REF_DELTA GIT_OBJECT_REF_DELTA")]
-    public const int GIT_OBJ_REF_DELTA = (int)GIT_OBJECT_REF_DELTA;
+    [NativeTypeName("#define GIT_OBJ_REF_DELTA 7")]
+    public const int GIT_OBJ_REF_DELTA = 7;
 
     [NativeTypeName("#define GIT_REF_INVALID GIT_REFERENCE_INVALID")]
     public const int GIT_REF_INVALID = (int)GIT_REFERENCE_INVALID;
@@ -3507,6 +3725,9 @@ public static unsafe partial class Native
 
     [NativeTypeName("#define GIT_REF_FORMAT_REFSPEC_SHORTHAND GIT_REFERENCE_FORMAT_REFSPEC_SHORTHAND")]
     public const int GIT_REF_FORMAT_REFSPEC_SHORTHAND = (int)GIT_REFERENCE_FORMAT_REFSPEC_SHORTHAND;
+
+    [NativeTypeName("#define GIT_REPOSITORY_INIT_NO_DOTGIT_DIR 0")]
+    public const int GIT_REPOSITORY_INIT_NO_DOTGIT_DIR = 0;
 
     [NativeTypeName("#define GIT_REVPARSE_SINGLE GIT_REVSPEC_SINGLE")]
     public const int GIT_REVPARSE_SINGLE = (int)GIT_REVSPEC_SINGLE;
@@ -3548,13 +3769,13 @@ public static unsafe partial class Native
     public static ReadOnlySpan<byte> GIT_OID_HEX_ZERO => "0000000000000000000000000000000000000000"u8;
 
     [NativeTypeName("#define LIBGIT2_VER_MAJOR LIBGIT2_VERSION_MAJOR")]
-    public const int LIBGIT2_VER_MAJOR = 1;
+    public const int LIBGIT2_VER_MAJOR = 2;
 
     [NativeTypeName("#define LIBGIT2_VER_MINOR LIBGIT2_VERSION_MINOR")]
-    public const int LIBGIT2_VER_MINOR = 9;
+    public const int LIBGIT2_VER_MINOR = 0;
 
     [NativeTypeName("#define LIBGIT2_VER_REVISION LIBGIT2_VERSION_REVISION")]
-    public const int LIBGIT2_VER_REVISION = 8;
+    public const int LIBGIT2_VER_REVISION = 0;
 
     [NativeTypeName("#define LIBGIT2_VER_PATCH LIBGIT2_VERSION_PATCH")]
     public const int LIBGIT2_VER_PATCH = 0;
@@ -3571,17 +3792,17 @@ public static unsafe partial class Native
     [NativeTypeName("#define GIT_ODB_BACKEND_LOOSE_OPTIONS_VERSION 1")]
     public const int GIT_ODB_BACKEND_LOOSE_OPTIONS_VERSION = 1;
 
-    [NativeTypeName("#define LIBGIT2_VERSION \"1.9.8\"")]
-    public static ReadOnlySpan<byte> LIBGIT2_VERSION => "1.9.8"u8;
+    [NativeTypeName("#define LIBGIT2_VERSION \"2.0.0\"")]
+    public static ReadOnlySpan<byte> LIBGIT2_VERSION => "2.0.0"u8;
 
-    [NativeTypeName("#define LIBGIT2_VERSION_MAJOR 1")]
-    public const int LIBGIT2_VERSION_MAJOR = 1;
+    [NativeTypeName("#define LIBGIT2_VERSION_MAJOR 2")]
+    public const int LIBGIT2_VERSION_MAJOR = 2;
 
-    [NativeTypeName("#define LIBGIT2_VERSION_MINOR 9")]
-    public const int LIBGIT2_VERSION_MINOR = 9;
+    [NativeTypeName("#define LIBGIT2_VERSION_MINOR 0")]
+    public const int LIBGIT2_VERSION_MINOR = 0;
 
-    [NativeTypeName("#define LIBGIT2_VERSION_REVISION 8")]
-    public const int LIBGIT2_VERSION_REVISION = 8;
+    [NativeTypeName("#define LIBGIT2_VERSION_REVISION 0")]
+    public const int LIBGIT2_VERSION_REVISION = 0;
 
     [NativeTypeName("#define LIBGIT2_VERSION_PATCH 0")]
     public const int LIBGIT2_VERSION_PATCH = 0;
@@ -3589,11 +3810,11 @@ public static unsafe partial class Native
     [NativeTypeName("#define LIBGIT2_VERSION_PRERELEASE NULL")]
     public static readonly void* LIBGIT2_VERSION_PRERELEASE = null;
 
-    [NativeTypeName("#define LIBGIT2_SOVERSION \"1.9\"")]
-    public static ReadOnlySpan<byte> LIBGIT2_SOVERSION => "1.9"u8;
+    [NativeTypeName("#define LIBGIT2_SOVERSION \"2.0\"")]
+    public static ReadOnlySpan<byte> LIBGIT2_SOVERSION => "2.0"u8;
 
     [NativeTypeName("#define LIBGIT2_VERSION_NUMBER (    \\\n    (LIBGIT2_VERSION_MAJOR * 1000000) + \\\n    (LIBGIT2_VERSION_MINOR * 10000) +   \\\n    (LIBGIT2_VERSION_REVISION * 100))")]
-    public const int LIBGIT2_VERSION_NUMBER = ((1 * 1000000) + (9 * 10000) + (8 * 100));
+    public const int LIBGIT2_VERSION_NUMBER = ((2 * 1000000) + (0 * 10000) + (0 * 100));
 
     [NativeTypeName("#define GIT_COMMIT_GRAPH_OPEN_OPTIONS_VERSION 1")]
     public const int GIT_COMMIT_GRAPH_OPEN_OPTIONS_VERSION = 1;
@@ -3648,6 +3869,9 @@ public static unsafe partial class Native
 
     [NativeTypeName("#define GIT_REFDB_BACKEND_VERSION 1")]
     public const int GIT_REFDB_BACKEND_VERSION = 1;
+
+    [NativeTypeName("#define GIT_REPOSITORY_NEW_OPTIONS_VERSION 1")]
+    public const int GIT_REPOSITORY_NEW_OPTIONS_VERSION = 1;
 
     [NativeTypeName("#define GIT_STREAM_VERSION 1")]
     public const int GIT_STREAM_VERSION = 1;

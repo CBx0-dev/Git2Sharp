@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -43,4 +43,15 @@ public unsafe partial struct GitCommitCreateOptions
 
     [NativeTypeName("const char *")]
     public sbyte* MessageEncoding;
+
+    [NativeTypeName("const git_commit_header *")]
+    public GitCommitHeader* ExtraHeaders;
+
+    [NativeTypeName("size_t")]
+    public nuint ExtraHeadersLen;
+
+    [NativeTypeName("git_commit_signature_cb")]
+    public delegate* unmanaged[Cdecl]<GitCommitbuilder*, GitRepository*, sbyte*, void*, int> Sign;
+
+    public void* Payload;
 }

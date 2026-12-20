@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -16,7 +16,6 @@ namespace Git2Sharp.Bindings;
 
 public enum GitConfigLevelT
 {
-    GIT_CONFIG_LEVEL_PROGRAMDATA = 1,
     GIT_CONFIG_LEVEL_SYSTEM = 2,
     GIT_CONFIG_LEVEL_XDG = 3,
     GIT_CONFIG_LEVEL_GLOBAL = 4,

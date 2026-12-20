@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -23,12 +23,14 @@ public enum GitStatusT : uint
     GIT_STATUS_INDEX_DELETED = (1U << 2),
     GIT_STATUS_INDEX_RENAMED = (1U << 3),
     GIT_STATUS_INDEX_TYPECHANGE = (1U << 4),
-    GIT_STATUS_WT_NEW = (1U << 7),
-    GIT_STATUS_WT_MODIFIED = (1U << 8),
-    GIT_STATUS_WT_DELETED = (1U << 9),
-    GIT_STATUS_WT_TYPECHANGE = (1U << 10),
-    GIT_STATUS_WT_RENAMED = (1U << 11),
-    GIT_STATUS_WT_UNREADABLE = (1U << 12),
+    GIT_STATUS_INDEX_COPIED = (1U << 5),
+    GIT_STATUS_WORKDIR_NEW = (1U << 7),
+    GIT_STATUS_WORKDIR_MODIFIED = (1U << 8),
+    GIT_STATUS_WORKDIR_DELETED = (1U << 9),
+    GIT_STATUS_WORKDIR_TYPECHANGE = (1U << 10),
+    GIT_STATUS_WORKDIR_RENAMED = (1U << 11),
+    GIT_STATUS_WORKDIR_UNREADABLE = (1U << 12),
+    GIT_STATUS_WORKDIR_COPIED = (1U << 13),
     GIT_STATUS_IGNORED = (1U << 14),
     GIT_STATUS_CONFLICTED = (1U << 15),
 }
