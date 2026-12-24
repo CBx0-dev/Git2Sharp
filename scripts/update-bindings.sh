@@ -384,6 +384,7 @@ EOF
             --base "$BASE_BRANCH" \
             --head "$branch" \
             --title "libgit2 v$version" \
+            --assignee "CBx0-dev" \
             --body "$body"
 
         echo "Created PR for v$version."
