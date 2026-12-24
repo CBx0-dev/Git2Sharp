@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -52,24 +52,24 @@ public unsafe partial struct GitStream
 
     public int ConnectTimeout;
 
-    [NativeTypeName("int (*)(struct git_stream *)")]
+    [NativeTypeName("git_stream_connect_cb")]
     public delegate* unmanaged[Cdecl]<GitStream*, int> Connect;
 
-    [NativeTypeName("int (*)(git_cert **, struct git_stream *)")]
+    [NativeTypeName("git_stream_certificate_cb")]
     public delegate* unmanaged[Cdecl]<GitCert**, GitStream*, int> Certificate;
 
-    [NativeTypeName("int (*)(struct git_stream *, const git_proxy_options *)")]
+    [NativeTypeName("git_stream_set_proxy_cb")]
     public delegate* unmanaged[Cdecl]<GitStream*, GitProxyOptions*, int> SetProxy;
 
-    [NativeTypeName("ssize_t (*)(struct git_stream *, void *, size_t)")]
+    [NativeTypeName("git_stream_read_cb")]
     public delegate* unmanaged[Cdecl]<GitStream*, void*, nuint, nint> Read;
 
-    [NativeTypeName("ssize_t (*)(struct git_stream *, const char *, size_t, int)")]
+    [NativeTypeName("git_stream_write_cb")]
     public delegate* unmanaged[Cdecl]<GitStream*, sbyte*, nuint, int, nint> Write;
 
-    [NativeTypeName("int (*)(struct git_stream *)")]
+    [NativeTypeName("git_stream_close_cb")]
     public delegate* unmanaged[Cdecl]<GitStream*, int> Close;
 
-    [NativeTypeName("void (*)(struct git_stream *)")]
+    [NativeTypeName("git_stream_free_cb")]
     public delegate* unmanaged[Cdecl]<GitStream*, void> Free;
 }

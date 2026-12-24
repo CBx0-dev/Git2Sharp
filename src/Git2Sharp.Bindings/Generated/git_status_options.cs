@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -24,10 +24,14 @@ public unsafe partial struct GitStatusOptions
     [NativeTypeName("unsigned int")]
     public uint Flags;
 
-    public GitStrarray Pathspec;
+    public GitIndexUpdateT UpdateIndex;
 
-    public GitTree* Baseline;
+    public GitStatusRenamesT Renames;
 
     [NativeTypeName("uint16_t")]
     public ushort RenameThreshold;
+
+    public GitStrarray Pathspec;
+
+    public GitTree* Baseline;
 }

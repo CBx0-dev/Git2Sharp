@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -33,7 +33,6 @@ public enum GitDiffOptionT : uint
     GIT_DIFF_DISABLE_PATHSPEC_MATCH = (1U << 12),
     GIT_DIFF_SKIP_BINARY_CHECK = (1U << 13),
     GIT_DIFF_ENABLE_FAST_UNTRACKED_DIRS = (1U << 14),
-    GIT_DIFF_UPDATE_INDEX = (1U << 15),
     GIT_DIFF_INCLUDE_UNREADABLE = (1U << 16),
     GIT_DIFF_INCLUDE_UNREADABLE_AS_UNTRACKED = (1U << 17),
     GIT_DIFF_INDENT_HEURISTIC = (1U << 18),

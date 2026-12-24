@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -19,11 +19,20 @@ public unsafe partial struct GitIndexerOptions
     [NativeTypeName("unsigned int")]
     public uint Version;
 
+    [NativeTypeName("unsigned int")]
+    public uint Mode;
+
+    public GitOidT OidType;
+
+    public GitOdb* Odb;
+
     [NativeTypeName("git_indexer_progress_cb")]
     public delegate* unmanaged[Cdecl]<GitIndexerProgress*, void*, int> ProgressCb;
 
-    public void* ProgressCbPayload;
-
     [NativeTypeName("unsigned char")]
     public byte Verify;
+
+    public void* ProgressCbPayload;
+
+    public void* Payload;
 }

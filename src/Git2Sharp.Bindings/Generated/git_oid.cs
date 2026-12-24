@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -18,10 +18,13 @@ namespace Git2Sharp.Bindings;
 
 public partial struct GitOid
 {
-    [NativeTypeName("unsigned char[20]")]
+    [NativeTypeName("unsigned char")]
+    public byte Type;
+
+    [NativeTypeName("unsigned char[32]")]
     public _id_e__FixedBuffer Id;
 
-    [InlineArray(20)]
+    [InlineArray(32)]
     public partial struct _id_e__FixedBuffer
     {
         public byte e0;

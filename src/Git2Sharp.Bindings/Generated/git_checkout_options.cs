@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -38,12 +38,8 @@ public unsafe partial struct GitCheckoutOptions
     [NativeTypeName("git_checkout_notify_cb")]
     public delegate* unmanaged[Cdecl]<GitCheckoutNotifyT, sbyte*, GitDiffFile*, GitDiffFile*, GitDiffFile*, void*, int> NotifyCb;
 
-    public void* NotifyPayload;
-
     [NativeTypeName("git_checkout_progress_cb")]
-    public delegate* unmanaged[Cdecl]<sbyte*, nuint, nuint, void*, void> ProgressCb;
-
-    public void* ProgressPayload;
+    public delegate* unmanaged[Cdecl]<sbyte*, nuint, nuint, void*, int> ProgressCb;
 
     public GitStrarray Paths;
 
@@ -66,5 +62,11 @@ public unsafe partial struct GitCheckoutOptions
     [NativeTypeName("git_checkout_perfdata_cb")]
     public delegate* unmanaged[Cdecl]<GitCheckoutPerfdata*, void*, void> PerfdataCb;
 
+    public void* NotifyPayload;
+
+    public void* ProgressPayload;
+
     public void* PerfdataPayload;
+
+    public void* Payload;
 }

@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -33,10 +33,12 @@ public unsafe partial struct GitCloneOptions
     [NativeTypeName("git_repository_create_cb")]
     public delegate* unmanaged[Cdecl]<GitRepository**, sbyte*, int, void*, int> RepositoryCb;
 
-    public void* RepositoryCbPayload;
-
     [NativeTypeName("git_remote_create_cb")]
     public delegate* unmanaged[Cdecl]<GitRemote**, GitRepository*, sbyte*, sbyte*, void*, int> RemoteCb;
 
+    public void* RepositoryCbPayload;
+
     public void* RemoteCbPayload;
+
+    public void* Payload;
 }

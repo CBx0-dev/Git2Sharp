@@ -8,7 +8,7 @@
 // Generated using ClangSharp from the upstream C headers:
 //
 // Upstream:                https://github.com/libgit2/libgit2
-// Version:                 v1.9.8
+// Version:                 v2.0.0
 // SPDX-License-Identifier: GPL-2.0-with-libgit2-exception
 // </auto-generated>
 
@@ -19,7 +19,6 @@ public enum GitRepositoryInitFlagT : uint
 {
     GIT_REPOSITORY_INIT_BARE = (1U << 0),
     GIT_REPOSITORY_INIT_NO_REINIT = (1U << 1),
-    GIT_REPOSITORY_INIT_NO_DOTGIT_DIR = (1U << 2),
     GIT_REPOSITORY_INIT_MKDIR = (1U << 3),
     GIT_REPOSITORY_INIT_MKPATH = (1U << 4),
     GIT_REPOSITORY_INIT_EXTERNAL_TEMPLATE = (1U << 5),
